@@ -44,19 +44,16 @@ def flatten(d, reducer='tuple', inverse=False, enumerate_types=()):
     flat_dict : dict
     """
     enumerate_types = tuple(enumerate_types)
-    flattenable_types = (Mapping,) + enumerate_types
     if not isinstance(d, flattenable_types):
         raise ValueError("argument type %s is not in the flattenalbe types %s"
                          % (type(d), flattenable_types))
 
     if isinstance(reducer, str):
         reducer = REDUCER_DICT[reducer]
-    flat_dict = {}
 
     def _flatten(d, parent=None):
         key_value_iterable = enumerate(d) if isinstance(d, enumerate_types) else six.viewitems(d)
         for key, value in key_value_iterable:
-            flat_key = reducer(parent, key)
             if isinstance(value, flattenable_types):
                 _flatten(value, flat_key)
             else:
