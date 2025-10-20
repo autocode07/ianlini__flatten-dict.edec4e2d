@@ -79,15 +79,12 @@ def nested_set_dict(d, keys, value):
     keys : Sequence[str]
     value : Any
     """
-    assert keys
-    key = keys[0]
-    if len(keys) == 1:
-        if key in d:
-            raise ValueError("duplicated key '{}'".format(key))
-        d[key] = value
-        return
-    d = d.setdefault(key, {})
-    nested_set_dict(d, keys[1:], value)
+    current = d
+    for key in keys[:-1]:
+        if key not in current:
+            current[key] = {}
+        current = current[key]
+    current[keys[-1]] = value
 
 
 def unflatten(d, splitter='tuple', inverse=False):
