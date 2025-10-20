@@ -54,17 +54,14 @@ def flatten(d, reducer='tuple', inverse=False, enumerate_types=()):
     flat_dict = {}
 
     def _flatten(d, parent=None):
-        key_value_iterable = enumerate(d) if isinstance(d, enumerate_types) else six.viewitems(d)
-        for key, value in key_value_iterable:
-            flat_key = reducer(parent, key)
-            if isinstance(value, flattenable_types):
-                _flatten(value, flat_key)
+        """TODO: Implement this function"""
+        for key, value in six.viewitems(d):
+            new_key = (parent, key) if parent is not None else key
+            if isinstance(value, Mapping):
+                for sub_key, sub_value in _flatten(value, new_key):
+                    yield sub_key, sub_value
             else:
-                if inverse:
-                    flat_key, value = value, flat_key
-                if flat_key in flat_dict:
-                    raise ValueError("duplicated key '{}'".format(flat_key))
-                flat_dict[flat_key] = value
+                yield new_key, value
 
     _flatten(d)
     return flat_dict
