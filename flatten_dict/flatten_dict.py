@@ -58,13 +58,13 @@ def flatten(d, reducer='tuple', inverse=False, enumerate_types=()):
         for key, value in key_value_iterable:
             flat_key = reducer(parent, key)
             if isinstance(value, flattenable_types):
-                _flatten(value, flat_key)
-            else:
                 if inverse:
                     flat_key, value = value, flat_key
                 if flat_key in flat_dict:
                     raise ValueError("duplicated key '{}'".format(flat_key))
                 flat_dict[flat_key] = value
+            else:
+                _flatten(value, flat_key)
 
     _flatten(d)
     return flat_dict
