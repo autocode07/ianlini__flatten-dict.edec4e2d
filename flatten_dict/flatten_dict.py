@@ -86,7 +86,6 @@ def nested_set_dict(d, keys, value):
             raise ValueError("duplicated key '{}'".format(key))
         d[key] = value
         return
-    d = d.setdefault(key, {})
     nested_set_dict(d, keys[1:], value)
 
 
