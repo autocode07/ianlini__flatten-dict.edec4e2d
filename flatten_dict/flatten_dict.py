@@ -43,31 +43,57 @@ def flatten(d, reducer='tuple', inverse=False, enumerate_types=()):
     -------
     flat_dict : dict
     """
-    enumerate_types = tuple(enumerate_types)
-    flattenable_types = (Mapping,) + enumerate_types
-    if not isinstance(d, flattenable_types):
-        raise ValueError("argument type %s is not in the flattenalbe types %s"
-                         % (type(d), flattenable_types))
-
-    if isinstance(reducer, str):
-        reducer = REDUCER_DICT[reducer]
-    flat_dict = {}
-
-    def _flatten(d, parent=None):
-        key_value_iterable = enumerate(d) if isinstance(d, enumerate_types) else six.viewitems(d)
-        for key, value in key_value_iterable:
-            flat_key = reducer(parent, key)
-            if isinstance(value, flattenable_types):
-                _flatten(value, flat_key)
-            else:
-                if inverse:
-                    flat_key, value = value, flat_key
-                if flat_key in flat_dict:
-                    raise ValueError("duplicated key '{}'".format(flat_key))
-                flat_dict[flat_key] = value
-
-    _flatten(d)
-    return flat_dict
+    import os
+    from collections.abc import Mapping
+    
+    def _flatten_recursive(obj, parent_key=(), separator=reducer):
+        items = []
+        
+        if isinstance(obj, Mapping):
+            # Handle dictionary-like objects
+            for key, value in obj.items():
+                new_key = parent_key + (key,) if parent_key else (key,)
+                items.extend(_flatten_recursive(value, new_key, separator).items())
+        elif isinstance(obj, enumerate_types):
+            # Handle enumerable types (like lists)
+            for i, value in enumerate(obj):
+                new_key = parent_key + (i,) if parent_key else (i,)
+                items.extend(_flatten_recursive(value, new_key, separator).items())
+        else:
+            # Base case: not a nested structure
+            return {parent_key: obj}
+        
+        return dict(items)
+    
+    # Get the flattened dictionary with tuple keys
+    flat_dict = _flatten_recursive(d)
+    
+    # Apply the reducer to transform keys
+    result = {}
+    for key, value in flat_dict.items():
+        if callable(reducer):
+            # Custom reducer function
+            reduced_key = reducer(key)
+        elif reducer == 'tuple':
+            # Keep as tuple
+            reduced_key = key
+        elif reducer == 'path':
+            # Join with os.path.join
+            reduced_key = os.path.join(*map(str, key)) if key else ''
+        elif reducer == 'underscore':
+            # Join with underscores
+            reduced_key = '_'.join(map(str, key)) if key else ''
+        else:
+            # Default to tuple if unknown reducer
+            reduced_key = key
+        
+        if inverse:
+            # Swap key and value
+            result[value] = reduced_key
+        else:
+            result[reduced_key] = value
+    
+    return result
 
 
 def nested_set_dict(d, keys, value):
