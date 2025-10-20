@@ -112,12 +112,14 @@ def unflatten(d, splitter='tuple', inverse=False):
     """
     if isinstance(splitter, str):
         splitter = SPLITTER_DICT[splitter]
-
+    
     unflattened_dict = {}
-    for flat_key, value in six.viewitems(d):
+    
+    for key, value in six.viewitems(d):
         if inverse:
-            flat_key, value = value, flat_key
-        key_tuple = splitter(flat_key)
-        nested_set_dict(unflattened_dict, key_tuple, value)
-
+            key, value = value, key
+        
+        keys = splitter(key)
+        nested_set_dict(unflattened_dict, keys, value)
+    
     return unflattened_dict
